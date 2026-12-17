@@ -341,6 +341,16 @@ func (c *Client) connect(res *Response, host string, parsedURL *url.URL, clientC
 		if err != nil {
 			return nil, err
 		}
+
+		// tls.Client does not automatically work out and set a SNI name
+		// figure out what should be used and set it
+		hostname, _, err := net.SplitHostPort(host)
+		if err != nil {
+			// hostname didn't include a port, use the bare host
+			hostname = host
+		}
+		conf.ServerName = hostname
+
 		conn = tls.Client(proxyConn, conf)
 		// Make handshake manually to start connection, so later call to
 		// conn.ConnectionState() works
